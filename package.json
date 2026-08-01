@@ -1,0 +1,14 @@
+{
+  "name": "nomadlog",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev:client": "npm.cmd --prefix client run dev",
+    "dev:server": "npm.cmd --prefix server run dev",
+    "build:client": "npm.cmd --prefix client run build",
+    "lint:client": "npm.cmd --prefix client run lint",
+    "test:server": "npm.cmd --prefix server test",
+    "check": "npm run lint:client && npm run build:client && npm run test:server",
+    "verify": "npm run check && npm.cmd --prefix client run test:e2e"
+  }
+}
