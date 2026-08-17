@@ -15,7 +15,7 @@ function setSession(response, user, env) {
   response.setHeader('Set-Cookie', serialize(env.cookieName, token, {
     httpOnly: true,
     secure: env.nodeEnv === 'production',
-    sameSite: 'lax',
+    sameSite: env.nodeEnv === 'production' ? 'none' : 'lax',
     path: '/',
     maxAge: 60 * 60 * 2,
   }))
@@ -58,7 +58,7 @@ export function createAuthRouter({ env }) {
     register,
     login,
     logout: (request, response) => {
-      response.setHeader('Set-Cookie', serialize(env.cookieName, '', { httpOnly: true, secure: env.nodeEnv === 'production', sameSite: 'lax', path: '/', maxAge: 0 }))
+      response.setHeader('Set-Cookie', serialize(env.cookieName, '', { httpOnly: true, secure: env.nodeEnv === 'production', sameSite: env.nodeEnv === 'production' ? 'none' : 'lax', path: '/', maxAge: 0 }))
       response.status(204).end()
     },
   }

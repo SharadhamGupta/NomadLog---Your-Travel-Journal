@@ -44,7 +44,13 @@ export const socialApi = {
 }
 
 export function getApiError(error) {
-  return error.response?.data?.error?.message || 'Something went wrong. Please try again.'
+  if (error.response?.data?.error?.message) {
+    return error.response.data.error.message
+  }
+  if (!error.response && error.message) {
+    return `Network Error (${error.message}). Check VITE_API_BASE_URL and CORS settings.`
+  }
+  return 'Something went wrong. Please try again.'
 }
 
 export default api

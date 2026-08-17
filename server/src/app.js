@@ -17,7 +17,22 @@ export function createApp({ env }) {
   app.disable('x-powered-by')
   app.use(requestContext)
   app.use(helmet())
-  app.use(cors({ origin: env.clientOrigin, credentials: true }))
+  const allowedOrigins = [
+    env.clientOrigin,
+    'https://nomad-log-your-travel-journal-8s0f6urf0.vercel.app',
+  ].filter(Boolean).flatMap((o) => o.split(',')).map((o) => o.trim().replace(/\/$/, ''))
+
+  app.use(cors({
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true)
+      const cleanOrigin = origin.replace(/\/$/, '')
+      if (allowedOrigins.includes(cleanOrigin) || allowedOrigins.includes('*') || cleanOrigin.endsWith('.vercel.app') || env.nodeEnv !== 'production') {
+        return callback(null, true)
+      }
+      return callback(null, false)
+    },
+    credentials: true,
+  }))
   app.use(express.json({ limit: '1mb' }))
 
   const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: 'draft-8', legacyHeaders: false, message: { error: { code: 'RATE_LIMITED', message: 'Too many authentication attempts. Try again later.' } } })
